@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Mitre F5</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-futbol"></i>
+                <span>Mitre F5</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" onclick="mostrarSeccion('stock', this)">
+                    <i class="fa-solid fa-boxes-stacked"></i> Stock
+                </button>
+                <button class="nav-btn" onclick="mostrarSeccion('turnos', this)">
+                    <i class="fa-regular fa-calendar-check"></i> Turnos
+                </button>
+                <button class="nav-btn" onclick="mostrarSeccion('caja', this)">
+                    <i class="fa-solid fa-cash-register"></i> Caja
+                </button>
+                <div class="card" style="margin-top: 20px;">
+    <h3>Balance Semanal</h3>
+    <div style="height: 300px;">
+        <canvas id="graficoCaja"></canvas>
+    </div>
+</div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <small>v2.0 Dashboard</small>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            
+            <header class="top-bar">
+                <h2 id="page-title">Gestión de Stock</h2>
+                <div class="user-info">
+                    <span>Admin</span>
+                    <div class="avatar"><i class="fa-solid fa-user"></i></div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+
+                <section id="stock" class="seccion">
+                    <div class="controls-stock">
+    <select id="filtroCategoria" onchange="aplicarFiltros()">...</select>
+    <input type="text" id="buscador" placeholder="Buscar producto..." oninput="aplicarFiltros()">
+
+    <button class="btn btn-warning" onclick="abrirVentaRapida()">
+        <i class="fa-solid fa-cash-register"></i> Venta Rápida
+    </button> 
+    
+    <button class="btn" onclick="reponerTodo()">Reponer todo</button>
+    <button class="btn" onclick="exportarStock()">Exportar stock (.json)</button>
+</div>
+                    <div class="stats-grid">
+                        <div class="card stat-card">
+                            <div class="icon-stat green"><i class="fa-solid fa-box-open"></i></div>
+                            <div>
+                                <h3>Agregar Producto</h3>
+                                <button class="btn-text" onclick="toggleAddForm()">Mostrar Formulario</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="form-agregar-container" class="card mb-4 oculto" style="margin-top: 20px;">
+                        <h3><i class="fa-solid fa-plus-circle"></i> Nuevo Producto</h3>
+                        <div class="form-grid">
+                            <input type="text" id="nuevoNombre" placeholder="Nombre del producto">
+                            <input type="text" id="nuevaCategoria" placeholder="Categoría (ej: Bebidas)">
+                            <input type="number" id="nuevoPrecio" placeholder="Precio ($)">
+                            <input type="number" id="nuevoStock" placeholder="Stock Inicial">
+                            <button class="btn btn-primary" onclick="agregarProducto()">Guardar</button>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <div class="search-group">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="buscador" placeholder="Buscar producto..." oninput="aplicarFiltros()">
+                        </div>
+                        <select id="filtroCategoria" onchange="aplicarFiltros()" class="select-styled">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                        <div class="action-buttons">
+                            <button class="btn btn-outline" onclick="reponerTodo()"><i class="fa-solid fa-truck-ramp-box"></i> Reponer</button>
+                            <button class="btn btn-outline" onclick="exportarStock()"><i class="fa-solid fa-file-export"></i> Exportar</button>
+                        </div>
+                    </div>
+
+                    <div class="card table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="lista-stock">
+                                </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section id="turnos" class="seccion oculto">
+                    <div id="lista-turnos" class="grid-turnos">
+                        </div>
+                </section>
+
+                <section id="caja" class="seccion oculto">
+    <h2>Caja del Día</h2>
+    
+    <div class="card caja-main" style="margin-bottom: 20px;">
+        <h3>Total Recaudado Hoy</h3>
+        <div class="monto-gigante">$<span id="totalCaja">0</span></div>
+        <div class="caja-actions">
+            <button class="btn btn-danger" onclick="cerrarCaja()">Cerrar Caja</button>
+            <button class="btn btn-secondary" onclick="verHistorial()">Historial</button>
+            <button class="btn btn-warning" onclick="reiniciarCaja()">Reiniciar</button>
+        </div>
+    </div>
+    
+    <div class="card" style="margin-top: 20px;">
+        <h3>Balance Semanal</h3>
+        <div style="height: 300px;">
+            <canvas id="graficoCaja"></canvas>
+        </div>
+    </div>
+</section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <script src="js/app.js"></script>
+<script src="js/stock.js"></script>
+<script src="js/turnos.js"></script>
+<script src="js/caja.js"></script>
+</body>
+    <script>
+        function toggleAddForm() {
+            document.getElementById('form-agregar-container').classList.toggle('oculto');
+        }
+    </script>
+</body>
+</html>
+
+
